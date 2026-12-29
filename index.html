@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Vane</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .card-container {
+            position: relative;
+            width: 550px;
+            height: 450px;
+            perspective: 1000px;
+            z-index: 10;
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            transform-style: preserve-3d;
+            transition: transform 0.8s ease-in-out;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            border-radius: 20px;
+        }
+
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            border-radius: 20px;
+            font-size: 24px;
+            color: white;
+            text-align: center;
+            padding: 25px;
+        }
+
+        .card-front {
+            background: linear-gradient(45deg, #ff9a9e, #fad0c4);
+            font-size: 40px;
+            justify-content: center;
+        }
+
+        .card-back {
+            background: #fff;
+            transform: rotateY(180deg);
+            color: #333;
+            font-size: 15px;
+            line-height: 1.6;
+            font-weight: normal;
+            overflow-y: auto;
+            padding-top: 20px;
+        }
+
+        .card-container.open .card {
+            transform: rotateY(180deg);
+        }
+
+        .hint {
+            font-size: 14px;
+            margin-top: 10px;
+            opacity: 0.9;
+            color: #555;
+            animation: pulse 1.5s infinite;
+        }
+
+        .start-hint {
+            position: absolute;
+            bottom: 25px;
+            width: 100%;
+            text-align: center;
+            color: #888;
+            font-size: 14px;
+            animation: pulse 2s infinite;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+
+        .music-icon {
+            font-size: 28px;
+            margin-bottom: 10px;
+            color: #ff9a9e;
+            font-weight: bold;
+        }
+
+        .foto-en-la-carta {
+            width: 140px;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 50%;
+            margin-bottom: 10px;
+            margin-top: 10px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+            border: 4px solid #fff;
+            flex-shrink: 0;
+            z-index: 2;
+        }
+
+        /* Corazones de fondo */
+        .corazon-fondo {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .corazon {
+            position: absolute;
+            color: #ff9a9e;
+            opacity: 0.7;
+            animation: caer-corazon 6s linear infinite;
+        }
+
+        @keyframes caer-corazon {
+            0% { transform: translateY(-50px) translateX(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.8; }
+            100% { transform: translateY(110vh) translateX(20px) rotate(360deg); opacity: 0; }
+        }
+
+        .card-back::-webkit-scrollbar { width: 8px; }
+        .card-back::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        .card-back::-webkit-scrollbar-thumb {
+            background: #ff9a9e;
+            border-radius: 10px;
+        }
+        .card-back::-webkit-scrollbar-thumb:hover { background: #ff7eb3; }
+
+        /* Cuadro de Spotify */
+        .spotify-box {
+            position: fixed;
+            left: calc(50% + 305px);
+            top: 50%;
+            transform: translateY(-50%);
+            width: 205px;
+            padding: 22px 18px;
+            background: linear-gradient(145deg, #191414, #282828);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 18px;
+            color: white;
+            text-align: center;
+            box-shadow: 0 12px 35px rgba(0,0,0,0.2);
+            z-index: 20;
+            animation: spotify-float 3s ease-in-out infinite;
+            cursor: default;
+        }
+
+        @keyframes spotify-float {
+            0%, 100% { margin-top: 0; }
+            50% { margin-top: -10px; }
+        }
+
+        .spotify-logo {
+            width: 54px;
+            height: 54px;
+            margin: 0 auto 12px;
+            border-radius: 50%;
+            background: #1DB954;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #191414;
+            font-size: 34px;
+            font-weight: bold;
+        }
+
+        .spotify-box h3 {
+            margin: 5px 0 7px;
+            font-size: 17px;
+        }
+
+        .spotify-box p {
+            margin: 0;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #c9c9c9;
+        }
+
+        .spotify-box a {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 10px 16px;
+            background: #1DB954;
+            color: #191414;
+            text-decoration: none;
+            border-radius: 25px;
+            font-size: 12px;
+            font-weight: bold;
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        .spotify-box a:hover {
+            background: #1ed760;
+            transform: scale(1.04);
+        }
+
+        @media (max-width: 900px) {
+            body {
+                min-height: 100vh;
+                overflow-x: hidden;
+                overflow-y: auto;
+                flex-direction: column;
+                justify-content: center;
+                gap: 18px;
+                padding: 20px 12px 24px;
+            }
+
+            .card-container {
+                width: min(550px, calc(100vw - 24px));
+                height: min(450px, calc((100vw - 24px) * 0.82));
+                flex: 0 0 auto;
+            }
+
+            .card-front, .card-back { padding: 18px; }
+            .card-front { font-size: clamp(28px, 8vw, 40px); }
+            .card-back { font-size: 13px; }
+
+            .foto-en-la-carta {
+                width: 105px;
+                height: 105px;
+            }
+
+            .spotify-box {
+                position: relative;
+                left: auto;
+                top: auto;
+                transform: none;
+                width: min(260px, calc(100vw - 40px));
+                padding: 13px 16px;
+                margin: 0 auto;
+                animation: none;
+            }
+
+            .spotify-logo {
+                width: 38px;
+                height: 38px;
+                font-size: 25px;
+                margin-bottom: 7px;
+            }
+
+            .spotify-box h3 { font-size: 15px; }
+            .spotify-box p { font-size: 11px; }
+            .spotify-box a { margin-top: 9px; padding: 8px 14px; }
+            .start-hint { position: relative; bottom: auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" loop>
+        <source src="JOPS - 100PRE 💑.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="card-container floating" id="card">
+        <div class="card">
+            <div class="card-front">
+                <div class="music-icon"></div>
+                <div>Vane..</div>
+                <div class="hint">presiona aqui ratita^^</div>
+            </div>
+
+            <div class="card-back">
+                
+                <img src="foto.jpeg" alt="Nosotros" class="foto-en-la-carta">
+
+                <div class="music-icon">Oye</div>
+                <div style="text-align: left; width: 100%;">
+                    <p>
+                        Espero que te guste esta cartita con musiquita de fondo.<br><br>
+                        Vane solo quiero agradecerte enserio de poder llegar a mi vida , te quiero demasiado, realmente esto es nuevo para mi hacerle este tipo de cosas a una mujer eres una niña muy fuerte , luchadora , graciosa, me haces matar de risa con cada cosa que haces , nunca cambies tu forma de ser conmigo , jamas pedire que cambies algo porque realmente tal y como eres , eres perfecta para mi y asi te quiero tal y como seas , seas como seas, no me arrepiento de haberte conocido, se que lograras cada meta y yo estare orgulloso de ti este lejos o cerca , lo estare , lograras cada logro y seras una persona exitosa, nunca te rindas^^<br><br>
+                        quiero que nunca olvides que siempre estaré aquí para ti no importa si tienes un día bueno o uno muy difícil si necesitas desahogarte reír llorar o simplemente guardar silencio siempre tendrás en mí a alguien que te escuchará y te apoyará sin juzgarte confía en ti porque eres una persona fuerte valiosa y capaz de lograr todo lo que te propongas a veces las cosas se ponen difíciles pero eso no significa que no puedas superarlas yo creeré en ti incluso cuando a ti te cueste hacerlo<br><br>
+                        así que sigue adelante nunca dejes de luchar por tus sueños y recuerda que no estás sola pase lo que pase aquí habrá alguien que siempre deseará verte feliz y que estará para ti cuando lo necesites♥
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <div class="spotify-box" id="spotifyBox">
+        <div class="spotify-logo">♥</div>
+        <h3>Para ti^^</h3>
+        <p>Te amo 3 millones♥</p>
+        <a href="https://open.spotify.com/playlist/7mZ4UBtxNMcHVROmGWm6qf?si=50b8601f6be742bb&pt=4edb5af42f7888a96e46609ec670b480"
+           target="_blank"
+           rel="noopener noreferrer"
+           id="spotifyLink"> entra aqui jeje </a>
+    </div>
+
+    
+
+    <script>
+        const card = document.getElementById('card');
+        const music = document.getElementById('bgMusic');
+        const startHint = document.getElementById('startHint');
+        let isCardOpen = false;
+
+        function activateExperience() {
+            if (music.paused) {
+                music.play().then(() => {
+                    startHint.style.display = 'none';
+                }).catch(() => {
+                    startHint.style.display = 'block';
+                });
+            }
+
+            if (!isCardOpen) {
+                card.classList.add('open');
+                card.querySelector('.card').classList.remove('floating');
+                isCardOpen = true;
+            } else {
+                card.classList.remove('open');
+                setTimeout(() => {
+                    card.querySelector('.card').classList.add('floating');
+                }, 400);
+                isCardOpen = false;
+            }
+        }
+
+        card.addEventListener('click', (e) => {
+            e.stopPropagation();
+            activateExperience();
+        });
+
+        // El cuadro de Spotify no abre ni cierra la carta al hacer clic.
+        document.getElementById('spotifyBox').addEventListener('click', (e) => {
+            e.stopPropagation();
+        });
+
+        function crearCorazones() {
+            const container = document.createElement('div');
+            container.className = 'corazon-fondo';
+            document.body.appendChild(container);
+
+            for (let i = 0; i < 40; i++) {
+                const corazon = document.createElement('div');
+                corazon.className = 'corazon';
+                corazon.textContent = '❤️';
+                corazon.style.left = Math.random() * 100 + 'vw';
+                corazon.style.animationDuration = (Math.random() * 4 + 4) + 's';
+                corazon.style.animationDelay = Math.random() * 5 + 's';
+                corazon.style.fontSize = (Math.random() * 20 + 15) + 'px';
+                container.appendChild(corazon);
+            }
+        }
+
+        window.addEventListener('load', crearCorazones);
+    </script>
+</body>
+</html>
